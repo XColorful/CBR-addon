@@ -2,13 +2,13 @@ package xiao.cbraddon.command.sub;
 
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.BossEvent;
 import org.jetbrains.annotations.NotNull;
@@ -33,47 +33,45 @@ public class ProgressBarCommand {
                         .executes(ProgressBarCommand::disenableProgressBarProtocol)
                 )
                 .then(Commands.literal(ZONE_ID_REGEX)
-                        .then(Commands.argument(REGEX, StringArgumentType.string())
+                        .then(Commands.argument(REGEX, StringArgument.string())
                                 .executes(ProgressBarCommand::setZoneId_regex)
                         )
                 )
                 .then(Commands.literal(MOVE_DELAY_COLOR)
-                        .then(Commands.argument(PROGRESS_BAR_COLOR, StringArgumentType.string())
+                        .then(Commands.argument(PROGRESS_BAR_COLOR, StringArgument.string())
                                 .suggests(PROGRESS_BAR_COLOR_SUGGESTS)
                                 .executes(ProgressBarCommand::setMoveDelay_color)
                         )
                 )
                 .then(Commands.literal(MOVE_DELAY_OVERLAY)
-                        .then(Commands.argument(PROGRESS_BAR_OVERLAY, StringArgumentType.string())
+                        .then(Commands.argument(PROGRESS_BAR_OVERLAY, StringArgument.string())
                                 .suggests(PROGRESS_BAR_OVERLAY_SUGGESTS)
                                 .executes(ProgressBarCommand::setMoveDelay_overlay)
                         )
                 )
                 .then(Commands.literal(MOVE_TIME_COLOR)
-                        .then(Commands.argument(PROGRESS_BAR_COLOR, StringArgumentType.string())
+                        .then(Commands.argument(PROGRESS_BAR_COLOR, StringArgument.string())
                                 .suggests(PROGRESS_BAR_COLOR_SUGGESTS)
                                 .executes(ProgressBarCommand::setMoveTime_color)
                         )
                 )
                 .then(Commands.literal(MOVE_TIME_OVERLAY)
-                        .then(Commands.argument(PROGRESS_BAR_OVERLAY, StringArgumentType.string())
+                        .then(Commands.argument(PROGRESS_BAR_OVERLAY, StringArgument.string())
                                 .suggests(PROGRESS_BAR_OVERLAY_SUGGESTS)
                                 .executes(ProgressBarCommand::setMoveTime_overlay)
                         )
                 );
     }
 
-    public static final SuggestionProvider<CommandSourceStack> PROGRESS_BAR_COLOR_SUGGESTS = (context, builder) ->
-            SharedSuggestionProvider.suggest(
-                    Arrays.stream(BossEvent.BossBarColor.values())
-                            .map(BossEvent.BossBarColor::getName)
-                    , builder);
+    public static final SuggestionProvider<CommandSourceStack> PROGRESS_BAR_COLOR_SUGGESTS = SuggestLiteralString.suggestLiteral(
+            Arrays.stream(BossEvent.BossBarColor.values())
+                    .map(BossEvent.BossBarColor::getName)
+                    .toArray(String[]::new));
 
-    public static final SuggestionProvider<CommandSourceStack> PROGRESS_BAR_OVERLAY_SUGGESTS = (context, builder) ->
-            SharedSuggestionProvider.suggest(
-                    Arrays.stream(BossEvent.BossBarOverlay.values())
-                            .map(BossEvent.BossBarOverlay::getName)
-                    , builder);
+    public static final SuggestionProvider<CommandSourceStack> PROGRESS_BAR_OVERLAY_SUGGESTS = SuggestLiteralString.suggestLiteral(
+            Arrays.stream(BossEvent.BossBarOverlay.values())
+                    .map(BossEvent.BossBarOverlay::getName)
+                    .toArray(String[]::new));
 
     public static int getProgressBarProtocol(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
@@ -118,7 +116,7 @@ public class ProgressBarCommand {
         JsonObject jsonTag = tempDataManager.getJsonObject(CbraTempDataTag.CBR_ADDON, CbraTempDataTag.PROGRESS_BAR);
         if (jsonTag == null) jsonTag = new JsonObject();
 
-        String regex = StringArgumentType.getString(context, REGEX);
+        String regex = StringArgument.getString(context, REGEX);
         jsonTag.addProperty(CbraTempDataTag.ZONE_ID_REGEX, regex);
 
         tempDataManager.writeJsonObject(CbraTempDataTag.CBR_ADDON, CbraTempDataTag.PROGRESS_BAR, jsonTag);
@@ -131,7 +129,7 @@ public class ProgressBarCommand {
         JsonObject jsonTag = tempDataManager.getJsonObject(CbraTempDataTag.CBR_ADDON, CbraTempDataTag.PROGRESS_BAR);
         if (jsonTag == null) jsonTag = new JsonObject();
 
-        String color = StringArgumentType.getString(context, PROGRESS_BAR_COLOR);
+        String color = StringArgument.getString(context, PROGRESS_BAR_COLOR);
         jsonTag.addProperty(CbraTempDataTag.MOVE_DELAY_COLOR, color);
 
         tempDataManager.writeJsonObject(CbraTempDataTag.CBR_ADDON, CbraTempDataTag.PROGRESS_BAR, jsonTag);
@@ -144,7 +142,7 @@ public class ProgressBarCommand {
         JsonObject jsonTag = tempDataManager.getJsonObject(CbraTempDataTag.CBR_ADDON, CbraTempDataTag.PROGRESS_BAR);
         if (jsonTag == null) jsonTag = new JsonObject();
 
-        String overlay = StringArgumentType.getString(context, PROGRESS_BAR_OVERLAY);
+        String overlay = StringArgument.getString(context, PROGRESS_BAR_OVERLAY);
         jsonTag.addProperty(CbraTempDataTag.MOVE_DELAY_OVERLAY, overlay);
 
         tempDataManager.writeJsonObject(CbraTempDataTag.CBR_ADDON, CbraTempDataTag.PROGRESS_BAR, jsonTag);
@@ -157,7 +155,7 @@ public class ProgressBarCommand {
         JsonObject jsonTag = tempDataManager.getJsonObject(CbraTempDataTag.CBR_ADDON, CbraTempDataTag.PROGRESS_BAR);
         if (jsonTag == null) jsonTag = new JsonObject();
 
-        String color = StringArgumentType.getString(context, PROGRESS_BAR_COLOR);
+        String color = StringArgument.getString(context, PROGRESS_BAR_COLOR);
         jsonTag.addProperty(CbraTempDataTag.MOVE_TIME_COLOR, color);
 
         tempDataManager.writeJsonObject(CbraTempDataTag.CBR_ADDON, CbraTempDataTag.PROGRESS_BAR, jsonTag);
@@ -170,7 +168,7 @@ public class ProgressBarCommand {
         JsonObject jsonTag = tempDataManager.getJsonObject(CbraTempDataTag.CBR_ADDON, CbraTempDataTag.PROGRESS_BAR);
         if (jsonTag == null) jsonTag = new JsonObject();
 
-        String overlay = StringArgumentType.getString(context, PROGRESS_BAR_OVERLAY);
+        String overlay = StringArgument.getString(context, PROGRESS_BAR_OVERLAY);
         jsonTag.addProperty(CbraTempDataTag.MOVE_TIME_OVERLAY, overlay);
 
         tempDataManager.writeJsonObject(CbraTempDataTag.CBR_ADDON, CbraTempDataTag.PROGRESS_BAR, jsonTag);

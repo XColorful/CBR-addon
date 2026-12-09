@@ -3,7 +3,6 @@ package xiao.cbraddon.config.common.game.zone;
 import com.google.gson.JsonObject;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import xiao.battleroyale.BattleRoyale;
@@ -214,7 +213,7 @@ public class ProgressBarManager implements ICustomEventHandler {
             barLength = moveDelay;
             barProgress = barLength != 0 ? 1 - (float) currentZoneTime / barLength : 1f;
         }
-        return Mth.clamp(barProgress, 0f, 1f);
+        return Math.clamp(barProgress, 0f, 1f);
     }
     private void sendProgressBarToGamePlayers(IGameManager gameManager, ProgressBarProtocol protocol) {
         ServerLevel serverLevel = gameManager.getServerLevel();
